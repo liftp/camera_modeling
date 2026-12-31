@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d7d2c7" />
+    <meta
+      name="description"
+      content="可交互的 Nikon FM2 与 NIKKOR 50mm f/1.4 AI-S 胶片相机 Three.js 三维结构研究。"
+    />
+    <title>Nikon FM2 — Mechanical Study</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='27' fill='%23111412'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23eb6d32'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f1ede3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="paper-noise" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="archive-brand" href="#" aria-label="Optical Archive 首页">
+          <span class="archive-brand__mark" aria-hidden="true"><i></i></span>
+          <span class="archive-brand__text">
+            <strong>OPTICAL ARCHIVE</strong>
+            <small>MECHANICAL OBJECTS / VOL. 01</small>
+          </span>
+        </a>
+        <div class="topbar__object">
+          <span>OBJECT 001</span>
+          <i></i>
+          <span>35MM SLR</span>
+        </div>
+        <div class="topbar__edition">
+          <span>JAPAN</span>
+          <span>1982—2001</span>
+        </div>
+      </header>
+
+      <aside class="intro-panel" aria-labelledby="page-title">
+        <div class="intro-panel__eyebrow">
+          <span>01</span>
+          <span>MECHANICAL STUDY</span>
+        </div>
+        <h1 id="page-title">
+          <span>Nikon</span>
+          <em>FM2</em>
+        </h1>
+        <p class="intro-panel__cn">全机械 35mm 单反相机</p>
+        <p class="intro-panel__lede">
+          没有自动对焦，也没有优先曝光模式。每一次卷片、取景与释放快门，都由金属齿轮、弹簧和精密螺旋可靠地完成。
+        </p>
+
+        <dl class="spec-grid" aria-label="相机主要参数">
+          <div>
+            <dt>发布</dt>
+            <dd>1982</dd>
+          </div>
+          <div>
+            <dt>最高快门</dt>
+            <dd>1/4000<small>s</small></dd>
+          </div>
+          <div>
+            <dt>取景倍率</dt>
+            <dd>0.80<small>×</small></dd>
+          </div>
+          <div>
+            <dt>机身重量</dt>
+            <dd>540<small>g</small></dd>
+          </div>
+        </dl>
+
+        <div class="lens-plate">
+          <div class="lens-plate__lens" aria-hidden="true">
+            <span></span>
+          </div>
+          <div>
+            <small>MOUNTED OPTIC / 52MM FILTER</small>
+            <strong>NIKKOR 50mm f/1.4 AI-S</strong>
+            <span>6 GROUPS · 7 ELEMENTS · 7 BLADES · 0.45M</span>
+          </div>
+        </div>
+
+        <div class="source-note">
+          <span>PROTOTYPE</span>
+          <p>参考原厂说明书与 NIKKOR AI-S 镜头结构资料程序化建模，比例单位为厘米。</p>
+        </div>
+      </aside>
+
+      <main id="stage" aria-label="三维相机展台">
+        <div id="canvas-host"></div>
+        <div id="hotspot-layer" aria-label="相机结构标注"></div>
+
+        <aside id="viewfinderPanel" class="viewfinder-panel" aria-label="实时取景器与模拟拍摄">
+          <header class="viewfinder-panel__bar">
+            <span class="viewfinder-panel__live"><i></i>LIVE VIEWFINDER</span>
+            <span class="viewfinder-panel__format">35MM / 3:2</span>
+            <button
+              type="button"
+              id="viewfinderToggle"
+              class="viewfinder-panel__toggle"
+              aria-expanded="true"
+              aria-pressed="true"
+              aria-label="展开或收起实时取景器"
+            >
+              <span>收起</span><i></i>
+            </button>
+          </header>
+
+          <div id="viewfinderScreen" class="viewfinder-screen">
+            <div id="viewfinderCanvas" class="viewfinder-canvas"></div>
+            <div class="viewfinder-reticle" aria-hidden="true">
+              <i class="corner corner--tl"></i>
+              <i class="corner corner--tr"></i>
+              <i class="corner corner--bl"></i>
+              <i class="corner corner--br"></i>
+              <span class="focus-ring"></span>
+              <span class="focus-tick focus-tick--left"></span>
+              <span class="focus-tick focus-tick--right"></span>
+              <span class="focus-tick focus-tick--top"></span>
+              <span class="focus-tick focus-tick--bottom"></span>
+            </div>
+            <div class="viewfinder-readout viewfinder-readout--top" aria-hidden="true">
+              <span><b id="vfAperture">f/2.8</b> APERTURE</span>
+              <span><b id="vfFocus">∞</b> FOCUS</span>
+            </div>
+            <div class="viewfinder-readout viewfinder-readout--bottom" aria-hidden="true">
+              <span><b>50</b> MM</span>
+              <span><b>1/4000</b> S</span>
+              <span><b id="vfFrame">24</b> FRAME</span>
+            </div>
+
+            <figure id="shotResult" class="shot-result">
+              <img id="shotImage" alt="刚刚通过相机取景器拍摄的史迪仔玩偶" />
+              <figcaption>
+                <span>EXPOSED</span>
+                <strong>已拍摄第 <b id="vfShotFrame">25</b> 张</strong>
+              </figcaption>
+            </figure>
+          </div>
+
+          <footer class="viewfinder-panel__footer">
+            <div class="viewfinder-lens-label">
+              <span>NIKKOR 50mm</span>
+              <strong>史迪仔模拟拍摄</strong>
+              <small>REAL OPTICAL CAMERA · LIVE PLUSH SCENE</small>
+            </div>
+            <button type="button" id="shotButton" class="viewfinder-shutter" aria-label="通过取景器拍摄史迪仔">
+              <span class="viewfinder-shutter__ring"><i></i></span>
+              <span class="viewfinder-shutter__copy"><strong>拍摄</strong><small>RELEASE</small></span>
+            </button>
+          </footer>
+        </aside>
+
+        <div class="stage-caption" aria-hidden="true">
+          <span>VIEW</span>
+          <strong id="viewCode">01 / 06</strong>
+          <i></i>
+          <span>FM2 · 50MM F1.4</span>
+        </div>
+
+        <div class="gesture-hint" aria-hidden="true">
+          <span class="gesture-hint__mouse"></span>
+          <span>拖拽旋转</span>
+          <i></i>
+          <span>滚轮缩放</span>
+          <i></i>
+          <span>双击复位</span>
+        </div>
+
+        <div class="stage-stamp" aria-hidden="true">
+          <span>COUNTER</span>
+          <strong id="shutterReadout">1/4000</strong>
+          <small>ALL MECHANICAL</small>
+        </div>
+      </main>
+
+      <aside class="inspector" aria-label="模型控制面板">
+        <section class="inspector-section">
+          <div class="section-heading">
+            <span>VIEWPOINT</span>
+            <small>机位</small>
+          </div>
+          <div class="view-grid" role="group" aria-label="切换观察机位">
+            <button type="button" class="view-btn is-active" data-view="hero" aria-pressed="true">
+              <span class="view-btn__num">01</span>
+              <span class="view-btn__label">主视角</span>
+              <span class="view-btn__icon icon-hero" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="view-btn" data-view="front" aria-pressed="false">
+              <span class="view-btn__num">02</span>
+              <span class="view-btn__label">正面</span>
+              <span class="view-btn__icon icon-front" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="view-btn" data-view="top" aria-pressed="false">
+              <span class="view-btn__num">03</span>
+              <span class="view-btn__label">顶部</span>
+              <span class="view-btn__icon icon-top" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="view-btn" data-view="left" aria-pressed="false">
+              <span class="view-btn__num">04</span>
+              <span class="view-btn__label">左侧</span>
+              <span class="view-btn__icon icon-side" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="view-btn" data-view="rear" aria-pressed="false">
+              <span class="view-btn__num">05</span>
+              <span class="view-btn__label">背面</span>
+              <span class="view-btn__icon icon-rear" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="view-btn" data-view="detail" aria-pressed="false">
+              <span class="view-btn__num">06</span>
+              <span class="view-btn__label">镜头</span>
+              <span class="view-btn__icon icon-lens" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="inspector-section feature-section" aria-live="polite">
+          <div class="section-heading">
+            <span>STRUCTURE NOTE</span>
+            <button
+              type="button"
+              id="hotspotToggle"
+              class="toggle-chip"
+              aria-pressed="true"
+              aria-label="显示或隐藏模型细节标注"
+            >
+              <i></i>
+              <span>标注</span>
+              <b class="toggle-state">ON</b>
+            </button>
+          </div>
+          <article class="feature-card">
+            <div class="feature-card__index" id="featureIndex">01</div>
+            <div class="feature-card__copy">
+              <p id="featureEn">PENTAPRISM / VIEWFINDER</p>
+              <h2 id="featureTitle">五棱镜取景器</h2>
+              <span id="featureDesc"></span>
+            </div>
+          </article>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-heading">
+            <span>TEARDOWN</span>
+            <output id="explodeValue" for="explodeSlider">00%</output>
+          </div>
+          <div class="range-block range-block--explode">
+            <input
+              id="explodeSlider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-label="爆炸拆解程度"
+            />
+            <div class="range-scale">
+              <span>ASSEMBLED</span>
+              <span>EXPLODED</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="inspector-section lens-live">
+          <div class="section-heading">
+            <span>LENS LIVE</span>
+            <small>光学联动</small>
+          </div>
+
+          <button
+            type="button"
+            id="opticalCutawayButton"
+            class="optical-cutaway"
+            aria-pressed="false"
+            aria-label="显示六组七片光学镜组与机身反光镜、五棱镜剖面"
+          >
+            <span class="optical-cutaway__diagram" aria-hidden="true">
+              <svg viewBox="0 0 138 38" role="presentation">
+                <line x1="3" y1="19" x2="135" y2="19" />
+                <path d="M7 7 Q15 19 7 31 Q2 19 7 7Z" />
+                <path d="M24 9 Q32 19 24 29 Q19 19 24 9Z" />
+                <path d="M40 8 Q33 19 40 30 Q44 19 40 8Z" />
+                <path class="is-iris" d="M55 6 L63 32 M61 6 L55 32" />
+                <path d="M72 8 Q66 19 72 30 Q75 19 72 8Z" />
+                <path d="M86 7 Q96 19 86 31 Q81 19 86 7Z" />
+                <path d="M105 9 Q114 19 105 29 Q100 19 105 9Z" />
+                <path d="M126 8 Q135 19 126 30 Q120 19 126 8Z" />
+              </svg>
+            </span>
+            <span class="optical-cutaway__copy">
+              <strong>光学剖面</strong>
+              <small>6 GROUPS · 7 ELEMENTS · REFLEX PATH</small>
+            </span>
+            <b id="opticalCutawayState">OFF</b>
+          </button>
+
+
+          <div class="range-block">
+            <div class="range-label">
+              <label for="apertureSlider">光圈环</label>
+              <output id="apertureValue" for="apertureSlider">f/2.8</output>
+            </div>
+            <input
+              id="apertureSlider"
+              type="range"
+              min="0"
+              max="7"
+              step="1"
+              value="2"
+              aria-label="镜头光圈"
+            />
+            <div class="range-scale range-scale--aperture">
+              <span>f/1.4</span>
+              <span>f/4</span>
+              <span>f/8</span>
+              <span>f/16</span>
+            </div>
+          </div>
+
+          <div class="range-block">
+            <div class="range-label">
+              <label for="focusSlider">对焦距离</label>
+              <output id="focusValue" for="focusSlider">∞</output>
+            </div>
+            <input
+              id="focusSlider"
+              type="range"
+              min="0"
+              max="12"
+              step="1"
+              value="0"
+              aria-label="镜头对焦距离"
+            />
+            <div class="range-scale">
+              <span>∞</span>
+              <span>2m</span>
+              <span>0.8m</span>
+              <span>0.45m</span>
+            </div>
+          </div>
+
+          <button type="button" id="advanceButton" class="advance-btn">
+            <span class="advance-btn__dial" aria-hidden="true"><i></i></span>
+            <span class="advance-btn__copy">
+              <strong>过片 / 上弦</strong>
+              <small>TRIGGER SHUTTER &amp; WIND FILM</small>
+            </span>
+            <span class="advance-btn__key" aria-hidden="true">↗</span>
+          </button>
+        </section>
+
+        <div class="status-line" role="status" aria-live="polite">
+          <i id="statusDot"></i>
+          <span id="statusText">原机待机 · 拖拽查看</span>
+          <small>FM2</small>
+        </div>
+      </aside>
+
+      <footer class="footer-note" aria-hidden="true">
+        <span>THREE.JS OBJECT STUDY</span>
+        <span>142.5 × 90 × 60 MM</span>
+        <span>PROCEDURAL GEOMETRY &amp; TEXTURES</span>
+      </footer>
+
+      <div id="loader" role="status" aria-live="polite">
+        <div class="loader-mark">FM<span>2</span></div>
+        <div class="loader-track"><i></i></div>
+        <p>正在装配 35mm 机械单反</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
