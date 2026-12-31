@@ -48,4 +48,4 @@ npm run preview
 - Ken Rockwell 的 [NIKKOR 50mm f/1.4 AI-s 结构资料](https://www.kenrockwell.com/nikon/50mm-f14-ais.htm)：6 组 7 片、7 片光圈叶片、52mm 滤镜螺纹、0.45m / 1.5ft 最近对焦距离。
 - 尼康官方 [NIKKOR 千夜一夜物语第 97 回](https://imaging.nikon.com/imaging/information/story/0097/index.html)：该双高斯结构在光阑前使用三枚分离的凸—凸—凹镜片，光阑后使用凹/凸胶合双片与两枚独立凸透镜；模型据此确定七片玻璃的先后次序与胶合关系。
 
-模型按展示用途进行了视觉化处理。刻度、倒角和局部机械连接均以公开结构资料为依据重建，并非用于制造或维修的工程图；Nikon、NIKKOR 与 FM2 是其权利人的商标或型号名称。
+模型按展示用途进行了视觉化处理。刻度、倒角和局部机械连接均以公开结构资料为依据重建，并非用于制造或维修的工程图；Nikon、NIKKOR �
