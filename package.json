@@ -14,4 +14,5 @@
   "devDependencies": {
     "vite": "^8.4.6"
   },
-  "description": "Interactive Three.js study of the Nikon FM2 and NIKKOR 50m
+  "description": "Interactive Three.js study of the Nikon FM2 and NIKKOR 50mm f/1.4 AI-S."
+}

@@ -5,7 +5,7 @@ function makePlushTextures() {
   const color = document.createElement('canvas');
   color.width = color.height = size;
   const colorCtx = color.getContext('2d');
-  colorCtx.fillStyle = '#f7f7f7';
+  colorCtx.fillStyle = '#f2f2f2';
   colorCtx.fillRect(0, 0, size, size);
 
   const height = document.createElement('canvas');
@@ -20,36 +20,41 @@ function makePlushTextures() {
     return seed / 4294967296;
   };
 
-  for (let i = 0; i < 3100; i++) {
+  // Short, slightly curled fibres give the minky plush its soft pile.
+  for (let i = 0; i < 4200; i++) {
     const x = random() * size;
     const y = random() * size;
-    const length = 1 + random() * 3.2;
-    const angle = random() * Math.PI;
-    const alpha = 0.08 + random() * 0.16;
-    colorCtx.strokeStyle = random() > 0.48 ? `rgba(255,255,255,${alpha})` : `rgba(92,98,112,${alpha})`;
-    colorCtx.lineWidth = 0.45 + random() * 0.55;
+    const length = 1.4 + random() * 4.4;
+    const angle = random() * Math.PI * 2;
+    const curl = (random() - 0.5) * 1.4;
+    const alpha = 0.07 + random() * 0.17;
+    colorCtx.strokeStyle = random() > 0.46 ? `rgba(255,255,255,${alpha})` : `rgba(58,70,92,${alpha})`;
+    colorCtx.lineWidth = 0.5 + random() * 0.7;
     colorCtx.beginPath();
     colorCtx.moveTo(x, y);
-    colorCtx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    const mx = x + Math.cos(angle + curl) * length * 0.55;
+    const my = y + Math.sin(angle + curl) * length * 0.55;
+    colorCtx.quadraticCurveTo(mx, my, x + Math.cos(angle) * length, y + Math.sin(angle) * length);
     colorCtx.stroke();
 
-    const shade = random() > 0.5 ? 188 + Math.floor(random() * 55) : 70 + Math.floor(random() * 55);
-    heightCtx.strokeStyle = `rgba(${shade},${shade},${shade},0.3)`;
-    heightCtx.lineWidth = 0.7;
+    const shade = random() > 0.5 ? 192 + Math.floor(random() * 55) : 64 + Math.floor(random() * 58);
+    heightCtx.strokeStyle = `rgba(${shade},${shade},${shade},0.34)`;
+    heightCtx.lineWidth = 0.85;
     heightCtx.beginPath();
     heightCtx.moveTo(x, y);
-    heightCtx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    heightCtx.quadraticCurveTo(mx, my, x + Math.cos(angle) * length, y + Math.sin(angle) * length);
     heightCtx.stroke();
   }
 
   const map = new THREE.CanvasTexture(color);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(3.2, 3.2);
+  map.repeat.set(2.8, 2.8);
   map.anisotropy = 4;
   const bump = new THREE.CanvasTexture(height);
   bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
   bump.repeat.copy(map.repeat);
+  bump.anisotropy = 4;
   return { map, bump };
 }
 
@@ -81,33 +86,44 @@ function makeBackdropTexture() {
   canvas.width = 1024;
   canvas.height = 680;
   const ctx = canvas.getContext('2d');
-  const gradient = ctx.createLinearGradient(0, 0, 1024, 680);
-  gradient.addColorStop(0, '#d8d4f2');
-  gradient.addColorStop(0.42, '#f3d8cc');
-  gradient.addColorStop(1, '#ead4b9');
+  const gradient = ctx.createLinearGradient(80, 40, 980, 620);
+  gradient.addColorStop(0, '#a2b4f0');
+  gradient.addColorStop(0.3, '#c5c0f2');
+  gradient.addColorStop(0.58, '#eed0e3');
+  gradient.addColorStop(0.82, '#f9d7cf');
+  gradient.addColorStop(1, '#f6cec0');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1024, 680);
 
-  const glow = ctx.createRadialGradient(675, 250, 20, 675, 250, 470);
-  glow.addColorStop(0, 'rgba(255,244,211,0.95)');
-  glow.addColorStop(0.45, 'rgba(255,222,204,0.46)');
-  glow.addColorStop(1, 'rgba(255,222,204,0)');
+  // A warm key glow on the right, balanced by a cool wash on the left.
+  const glow = ctx.createRadialGradient(700, 250, 20, 700, 250, 430);
+  glow.addColorStop(0, 'rgba(255,241,224,0.76)');
+  glow.addColorStop(0.42, 'rgba(255,219,208,0.36)');
+  glow.addColorStop(1, 'rgba(255,219,208,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 1024, 680);
 
+  const cool = ctx.createRadialGradient(230, 220, 20, 230, 220, 390);
+  cool.addColorStop(0, 'rgba(164,205,246,0.55)');
+  cool.addColorStop(0.55, 'rgba(164,205,246,0.18)');
+  cool.addColorStop(1, 'rgba(164,205,246,0)');
+  ctx.fillStyle = cool;
+  ctx.fillRect(0, 0, 1024, 680);
+
   const discs = [
-    [140, 165, 92, '#fff4cc', 0.42],
-    [265, 330, 48, '#f9cbbf', 0.38],
-    [820, 120, 112, '#d6f4f2', 0.28],
-    [895, 355, 62, '#fff0c7', 0.34],
-    [700, 492, 72, '#e6d6ff', 0.28],
-    [112, 490, 58, '#d2eff4', 0.24],
-    [500, 108, 38, '#ffffff', 0.3]
+    [150, 170, 96, '#fff0c2', 0.46],
+    [292, 348, 50, '#ffc7bd', 0.36],
+    [848, 116, 110, '#c5f1f0', 0.36],
+    [900, 360, 68, '#ffe9b8', 0.4],
+    [716, 500, 78, '#e4ccff', 0.32],
+    [118, 495, 62, '#bfe7f4', 0.3],
+    [510, 96, 42, '#ffffff', 0.34],
+    [590, 380, 30, '#fff2d0', 0.3]
   ];
   for (const [x, y, radius, color, alpha] of discs) {
-    const disc = ctx.createRadialGradient(x, y, radius * 0.25, x, y, radius);
+    const disc = ctx.createRadialGradient(x, y, radius * 0.3, x, y, radius);
     disc.addColorStop(0, color);
-    disc.addColorStop(0.76, color);
+    disc.addColorStop(0.78, color);
     disc.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.globalAlpha = alpha;
     ctx.fillStyle = disc;
@@ -122,50 +138,123 @@ function makeBackdropTexture() {
   return texture;
 }
 
+function makeMoldedSphere(widthSegments, heightSegments, mold) {
+  const geometry = new THREE.SphereGeometry(1, widthSegments, heightSegments);
+  const position = geometry.attributes.position;
+  const vertex = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    vertex.fromBufferAttribute(position, i);
+    mold(vertex.x, vertex.y, vertex.z, vertex);
+    position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+// Long, broad plush ear: pointed at the hidden root, swelling to a soft leaf
+// and tapering to a rounded tip that curls slightly outwards.
+function earOutline(side, { length, bend, width, offsetY = 0 }) {
+  const samples = 52;
+  const right = [];
+  const left = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = 0.001 + (0.998 * i) / samples;
+    const centre = side * bend * t * t;
+    const swell = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.8))), 0.8);
+    const halfWidth = width * swell;
+    const y = offsetY + length * t;
+    right.push([centre + halfWidth, y]);
+    left.push([centre - halfWidth, y]);
+  }
+  let points = right.concat(left.reverse());
+  let area = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  if (area < 0) points = points.reverse();
+  return points.map(([x, y]) => new THREE.Vector2(x, y));
+}
+
+function extrudePlushShape(points, { depth, bevelThickness, bevelSize, bevelSegments }) {
+  const shape = new THREE.Shape(points);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    steps: 1,
+    curveSegments: 1,
+    bevelEnabled: true,
+    bevelThickness,
+    bevelSize,
+    bevelSegments
+  });
+  geometry.computeBoundingBox();
+  const centreZ = (geometry.boundingBox.min.z + geometry.boundingBox.max.z) * 0.5;
+  geometry.translate(0, 0, -centreZ);
+  geometry.computeBoundingBox();
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function createDoll() {
   const plush = makePlushTextures();
   const furMaterial = (color, sheenColor, options = {}) => new THREE.MeshPhysicalMaterial({
     color,
     map: plush.map,
     bumpMap: plush.bump,
-    bumpScale: options.bumpScale ?? 0.052,
-    roughness: options.roughness ?? 0.9,
+    bumpScale: options.bumpScale ?? 0.06,
+    roughness: options.roughness ?? 0.88,
     metalness: 0,
     sheen: options.sheen ?? 1,
     sheenColor: new THREE.Color(sheenColor),
-    sheenRoughness: 0.7,
+    sheenRoughness: options.sheenRoughness ?? 0.62,
+    emissive: options.emissive ?? 0x000000,
+    emissiveIntensity: options.emissiveIntensity ?? 0,
     clearcoat: 0
   });
 
   const materials = {
-    blue: furMaterial(0x2f70c7, 0x91d0ff),
-    darkBlue: furMaterial(0x173e81, 0x6f9fe4, { bumpScale: 0.06 }),
-    lightBlue: furMaterial(0x72b8ec, 0xc8efff),
-    belly: furMaterial(0x8bcfee, 0xe1f7ff),
-    earInner: furMaterial(0xb183d0, 0xf4c8ee, { roughness: 0.84 }),
-    toePad: furMaterial(0x8d82c8, 0xe2d8ff, { roughness: 0.84 }),
+    blue: furMaterial(0x2f76da, 0x8acbff),
+    earOuter: furMaterial(0x2f70da, 0x8cc6ff, { bumpScale: 0.07 }),
+    darkBlue: furMaterial(0x1a4699, 0x6aa0ee, { bumpScale: 0.068 }),
+    lightBlue: furMaterial(0x63b6f1, 0xb9e8ff, { bumpScale: 0.05 }),
+    muzzle: furMaterial(0xaee2fc, 0xe6f8ff, { bumpScale: 0.042, sheen: 0.6, emissive: 0x1f6a9c, emissiveIntensity: 0.62 }),
+    belly: furMaterial(0x8ad1f8, 0xd0f0ff, { bumpScale: 0.046, sheen: 0.8, emissive: 0x164c73, emissiveIntensity: 0.32 }),
+    earInner: furMaterial(0xd9a4ee, 0xffdaf6, { bumpScale: 0.05, roughness: 0.84, sheenRoughness: 0.55, emissive: 0x5d2a78, emissiveIntensity: 0.38 }),
+    toePad: furMaterial(0xa79af0, 0xe4deff, { bumpScale: 0.03, roughness: 0.82, sheen: 0.7, emissive: 0x382c86, emissiveIntensity: 0.34 }),
     eye: new THREE.MeshPhysicalMaterial({
-      color: 0x05090d,
-      roughness: 0.08,
-      metalness: 0.05,
+      color: 0x04070d,
+      roughness: 0.07,
+      metalness: 0.02,
       clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 2.4
+      clearcoatRoughness: 0.035,
+      envMapIntensity: 2.6
     }),
-    nose: new THREE.MeshPhysicalMaterial({ color: 0x111a33, roughness: 0.24, clearcoat: 0.72 }),
-    mouth: new THREE.MeshStandardMaterial({ color: 0x170b19, roughness: 0.8 }),
-    tongue: new THREE.MeshPhysicalMaterial({ color: 0xee7ca8, roughness: 0.7, sheen: 0.5 }),
-    tooth: new THREE.MeshPhysicalMaterial({ color: 0xfffbef, roughness: 0.35, clearcoat: 0.65 }),
-    highlight: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
-    claw: new THREE.MeshPhysicalMaterial({ color: 0x14294f, roughness: 0.42, clearcoat: 0.4 })
+    nose: new THREE.MeshPhysicalMaterial({
+      color: 0x101a36,
+      roughness: 0.2,
+      metalness: 0.04,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.12,
+      sheen: 0.5,
+      sheenColor: new THREE.Color(0x3c68b8),
+      sheenRoughness: 0.4
+    }),
+    mouth: new THREE.MeshStandardMaterial({ color: 0x280d20, roughness: 0.78, metalness: 0 }),
+    tongue: new THREE.MeshPhysicalMaterial({ color: 0xf686b0, roughness: 0.58, clearcoat: 0.16, clearcoatRoughness: 0.5, sheen: 0.4, sheenColor: new THREE.Color(0xffc6da) }),
+    tooth: new THREE.MeshPhysicalMaterial({ color: 0xfffdf6, roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.2, emissive: 0xb8c4dc, emissiveIntensity: 0.42 }),
+    highlight: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    claw: new THREE.MeshPhysicalMaterial({ color: 0x11234c, roughness: 0.36, clearcoat: 0.45, clearcoatRoughness: 0.3 })
   };
 
   const root = new THREE.Group();
   root.name = 'Stitch plush portrait subject';
-  const sphere = new THREE.SphereGeometry(1, 48, 32);
+  const sphere = new THREE.SphereGeometry(1, 56, 38);
 
-  function addEllipsoid(parent, material, name, position, scale, rotation = [0, 0, 0]) {
-    const mesh = new THREE.Mesh(sphere, material);
+  function addEllipsoid(parent, material, name, position, scale, rotation = [0, 0, 0], geometry = sphere) {
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
     mesh.position.set(...position);
     mesh.scale.set(...scale);
@@ -176,110 +265,178 @@ function createDoll() {
     return mesh;
   }
 
-  function addCapsule(parent, radius, length, material, name, position, rotation = [0, 0, 0], scale = [1, 1, 1]) {
-    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 8, 24), material);
+  function addCapsule(parent, radius, length, material, name, position, rotation = [0, 0, 0]) {
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 10, 28), material);
     mesh.name = name;
     mesh.position.set(...position);
     mesh.rotation.set(...rotation);
-    mesh.scale.set(...scale);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     parent.add(mesh);
     return mesh;
   }
 
-  // Soft seated body, belly insert and back patches.
-  addEllipsoid(root, materials.blue, 'plush pear body', [0, -0.82, 0.08], [1.02, 0.98, 0.82]);
-  addEllipsoid(root, materials.belly, 'pale belly patch', [0, -0.76, -0.69], [0.64, 0.7, 0.19]);
-  addEllipsoid(root, materials.darkBlue, 'back patch left', [-0.43, -0.58, 0.79], [0.36, 0.3, 0.075]);
-  addEllipsoid(root, materials.darkBlue, 'back patch right', [0.43, -0.53, 0.8], [0.3, 0.25, 0.07]);
+  // Pear-shaped torso, wider low down like a seated plush.
+  const bodyGeometry = makeMoldedSphere(56, 40, (x, y, z, v) => {
+    v.set(x * 0.98 * (1 - 0.14 * y), y * 1.03, z * 0.87 * (1 - 0.05 * y));
+  });
+  addEllipsoid(root, materials.blue, 'pear shaped plush torso', [0, -0.83, 0.08], [1, 1, 1], [0, 0, 0], bodyGeometry);
+  addEllipsoid(root, materials.belly, 'pale belly applique', [0, -0.72, -0.665], [0.6, 0.72, 0.175]);
+  addEllipsoid(root, materials.darkBlue, 'back patch left', [-0.43, -0.57, 0.795], [0.39, 0.32, 0.095], [0.05, 0.38, 0.16]);
+  addEllipsoid(root, materials.darkBlue, 'back patch right', [0.4, -0.48, 0.8], [0.31, 0.26, 0.09], [0.02, -0.34, -0.14]);
 
-  // Oversized head and pale muzzle.
-  addEllipsoid(root, materials.blue, 'large plush head', [0, 1.06, -0.02], [1.14, 0.94, 0.89]);
-  addEllipsoid(root, materials.lightBlue, 'muzzle mask', [0, 0.72, -0.79], [0.71, 0.42, 0.25]);
-  addEllipsoid(root, materials.blue, 'left cheek', [-0.64, 0.82, -0.69], [0.36, 0.31, 0.22]);
-  addEllipsoid(root, materials.blue, 'right cheek', [0.64, 0.82, -0.69], [0.36, 0.31, 0.22]);
+  // Oversized koala-like head with broad cheeks.
+  const headGeometry = makeMoldedSphere(76, 54, (x, y, z, v) => {
+    const cheek = 1 + 0.118 * Math.exp(-Math.pow((y + 0.24) / 0.5, 2));
+    v.set(x * 1.27 * cheek, y * 1.0, z * 0.97 * (1 + 0.015 * (1 - y)));
+  });
+  addEllipsoid(root, materials.blue, 'large plush head', [0, 1.08, -0.03], [1, 1, 1], [0, 0, 0], headGeometry);
 
-  // The long floppy ears are angled outward and carry a contrasting inner panel.
+  // Pale, protruding muzzle that carries the nose and grin.
+  const muzzleCentre = new THREE.Vector3(0, 0.705, -0.8);
+  const muzzleScale = new THREE.Vector3(0.9, 0.505, 0.41);
+  addEllipsoid(root, materials.muzzle, 'pale blue muzzle', muzzleCentre.toArray(), muzzleScale.toArray());
+  function muzzleFrontZ(x, y) {
+    const nx = x / muzzleScale.x;
+    const ny = (y - muzzleCentre.y) / muzzleScale.y;
+    const remaining = Math.max(0, 1 - nx * nx - ny * ny);
+    return muzzleCentre.z - muzzleScale.z * Math.sqrt(remaining);
+  }
+
+  // Two broad leaf-shaped ears with a raised lavender inner panel.
   const ears = [];
   for (const side of [-1, 1]) {
     const ear = new THREE.Group();
     ear.name = side < 0 ? 'left long ear' : 'right long ear';
-    ear.position.set(side * 1.06, 1.33, 0.02);
-    ear.rotation.z = -side * 1.08;
+    ear.position.set(side * 1.05, 1.47, 0.04);
+    ear.rotation.z = -side * 1.01;
+
+    const outerPoints = earOutline(side, { length: 1.9, bend: 0.22, width: 0.48 });
+    const outerGeometry = extrudePlushShape(outerPoints, { depth: 0.14, bevelThickness: 0.105, bevelSize: 0.075, bevelSegments: 8 });
+    const outerHalf = outerGeometry.boundingBox.max.z;
+    const outer = new THREE.Mesh(outerGeometry, materials.earOuter);
+    outer.name = 'leaf shaped outer ear';
+    outer.castShadow = true;
+    outer.receiveShadow = true;
+    ear.add(outer);
+
+    const innerPoints = earOutline(side, { length: 1.42, bend: 0.16, width: 0.31, offsetY: 0.29 });
+    const innerGeometry = extrudePlushShape(innerPoints, { depth: 0.035, bevelThickness: 0.05, bevelSize: 0.045, bevelSegments: 7 });
+    const innerHalf = innerGeometry.boundingBox.max.z;
+    const inner = new THREE.Mesh(innerGeometry, materials.earInner);
+    inner.name = 'lavender inner ear panel';
+    inner.position.z = innerHalf - outerHalf - 0.032;
+    inner.castShadow = true;
+    inner.receiveShadow = true;
+    ear.add(inner);
+
     root.add(ear);
-    addCapsule(ear, 0.35, 1.24, materials.darkBlue, 'outer plush ear', [0, 0.72, 0], [0, 0, 0], [1, 1, 0.5]);
-    addCapsule(ear, 0.255, 0.91, materials.earInner, 'ear inner panel', [0, 0.68, -0.175], [0, 0, 0], [1, 1, 0.5]);
-    addEllipsoid(ear, materials.earInner, 'ear tip accent', [0, 1.38, -0.17], [0.22, 0.29, 0.08]);
     ears.push(ear);
   }
 
-  // Wide-set glossy eyes with blue rims and layered catchlights.
+  // Wide-set glossy black eyes with pale blue rims and glued-on catchlights.
+  const eyeSurrounds = [];
   for (const side of [-1, 1]) {
-    addEllipsoid(root, materials.lightBlue, 'eye surround', [side * 0.48, 1.29, -0.765], [0.37, 0.46, 0.13], [0, 0, side * -0.08]);
-    addEllipsoid(root, materials.eye, 'oversized glossy eye', [side * 0.48, 1.27, -0.87], [0.255, 0.34, 0.118], [0, 0, side * -0.08]);
-    addEllipsoid(root, materials.highlight, 'large eye catchlight', [side * 0.48 - 0.07, 1.39, -0.982], [0.074, 0.092, 0.027]);
-    addEllipsoid(root, materials.highlight, 'small eye catchlight', [side * 0.48 + 0.075, 1.18, -0.982], [0.032, 0.039, 0.02]);
+    const tilt = side * -0.085;
+    addEllipsoid(root, materials.lightBlue, 'pale blue eye rim', [side * 0.545, 1.325, -0.845], [0.38, 0.448, 0.13], [0, 0, tilt]);
+    eyeSurrounds.push(side);
+    const eye = new THREE.Group();
+    eye.name = side < 0 ? 'left glossy eye' : 'right glossy eye';
+    eye.position.set(side * 0.545, 1.32, -0.9);
+    eye.rotation.z = tilt;
+    root.add(eye);
+    addEllipsoid(eye, materials.eye, 'large glossy oval eye', [0, 0, 0], [0.275, 0.345, 0.14]);
+    addEllipsoid(eye, materials.highlight, 'large eye catchlight', [-0.082, 0.112, -0.128], [0.064, 0.082, 0.022]);
+    addEllipsoid(eye, materials.highlight, 'small eye catchlight', [0.078, -0.085, -0.128], [0.029, 0.036, 0.018]);
   }
 
-  // Nose, broad grin, tongue and two small upper teeth.
-  addEllipsoid(root, materials.nose, 'rounded dark nose', [0, 0.87, -1.045], [0.235, 0.165, 0.145]);
-  const smile = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.64, 0.57, -0.985),
-    new THREE.Vector3(-0.34, 0.36, -1.065),
-    new THREE.Vector3(0, 0.31, -1.105),
-    new THREE.Vector3(0.34, 0.36, -1.065),
-    new THREE.Vector3(0.64, 0.57, -0.985)
-  ]);
-  const smileMesh = new THREE.Mesh(new THREE.TubeGeometry(smile, 48, 0.052, 10, false), materials.mouth);
-  smileMesh.name = 'wide embroidered smile';
-  smileMesh.castShadow = true;
-  root.add(smileMesh);
-  addEllipsoid(root, materials.tongue, 'pink felt tongue', [0, 0.405, -1.087], [0.25, 0.1, 0.055]);
-  for (const x of [-0.3, 0.3]) {
-    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.064, 0.2, 16), materials.tooth);
+  // Broad, slightly heart-shaped navy nose sitting at the top of the muzzle.
+  const noseGeometry = makeMoldedSphere(44, 30, (x, y, z, v) => {
+    const taper = 0.74 + 0.26 * (y * 0.5 + 0.5);
+    v.set(x * 0.305 * taper, y * 0.215, z * 0.205 * (0.88 + 0.12 * (y * 0.5 + 0.5)));
+  });
+  addEllipsoid(root, materials.nose, 'large navy nose', [0, 0.938, -1.1], [1, 1, 1], [0, 0, 0], noseGeometry);
+
+  // Wide open crescent smile that hugs the muzzle, with a felt tongue and two tiny fangs.
+  const mouthCornerY = 0.755;
+  const topDrop = 0.215;
+  const bottomDrop = 0.49;
+  const mouthHalfWidth = 0.685;
+  const topLip = (s) => mouthCornerY - topDrop * Math.pow(Math.max(0, 1 - s * s), 0.8);
+  const bottomLip = (s) => mouthCornerY - bottomDrop * Math.pow(Math.max(0, 1 - s * s), 0.9);
+  const mouthPoints = [];
+  for (let i = 0; i <= 40; i++) {
+    const s = -1 + (2 * i) / 40;
+    mouthPoints.push(new THREE.Vector2(mouthHalfWidth * s, topLip(s)));
+  }
+  for (let i = 39; i >= 1; i--) {
+    const s = -1 + (2 * i) / 40;
+    mouthPoints.push(new THREE.Vector2(mouthHalfWidth * s, bottomLip(s)));
+  }
+  const mouthGeometry = extrudePlushShape(mouthPoints, { depth: 0.05, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 5 });
+  const mouthPosition = mouthGeometry.attributes.position;
+  const mouthLift = 0.022;
+  for (let i = 0; i < mouthPosition.count; i++) {
+    const x = mouthPosition.getX(i);
+    const y = mouthPosition.getY(i);
+    mouthPosition.setZ(i, mouthPosition.getZ(i) + muzzleFrontZ(x, y) + mouthLift);
+  }
+  mouthPosition.needsUpdate = true;
+  mouthGeometry.computeVertexNormals();
+  const mouth = new THREE.Mesh(mouthGeometry, materials.mouth);
+  mouth.name = 'wide open stitched smile';
+  mouth.castShadow = false;
+  root.add(mouth);
+
+  addEllipsoid(root, materials.tongue, 'pink felt tongue', [0, 0.345, muzzleFrontZ(0, 0.345) - 0.006], [0.245, 0.122, 0.072], [0.1, 0, 0]);
+  for (const x of [-0.24, 0.24]) {
+    const top = topLip(x / mouthHalfWidth);
+    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.17, 18), materials.tooth);
     tooth.name = 'small upper tooth';
-    tooth.position.set(x, 0.405, -1.118);
+    tooth.position.set(x, top - 0.072, muzzleFrontZ(x, top - 0.03) - 0.06);
     tooth.rotation.z = Math.PI;
     tooth.castShadow = true;
     root.add(tooth);
   }
 
-  // Head tuft, arms, paws, feet and toe pads.
-  addEllipsoid(root, materials.darkBlue, 'tuft left', [-0.2, 2.03, 0.03], [0.18, 0.46, 0.18], [0, 0, 0.3]);
-  addEllipsoid(root, materials.darkBlue, 'tuft center', [0, 2.15, 0.06], [0.2, 0.54, 0.19], [0, 0, 0]);
-  addEllipsoid(root, materials.darkBlue, 'tuft right', [0.2, 2.04, 0.04], [0.18, 0.44, 0.18], [0, 0, -0.3]);
+  // Three soft navy fur tufts on the crown.
+  addEllipsoid(root, materials.darkBlue, 'tuft left', [-0.21, 2.235, 0.025], [0.14, 0.29, 0.14], [0.1, 0, 0.4]);
+  addEllipsoid(root, materials.darkBlue, 'tuft centre', [-0.015, 2.295, 0.005], [0.155, 0.36, 0.15], [0.08, 0, 0.08]);
+  addEllipsoid(root, materials.darkBlue, 'tuft right', [0.2, 2.23, 0.025], [0.14, 0.275, 0.14], [0.1, 0, -0.38]);
 
+  // Arms hang forward beside the belly, ending in rounded paws with dark claws.
   for (const side of [-1, 1]) {
-    addCapsule(root, 0.26, 0.76, materials.blue, 'soft arm', [side * 0.94, -0.43, -0.08], [-0.12, 0, -side * 0.34]);
-    addEllipsoid(root, materials.blue, 'round paw', [side * 1.08, -0.95, -0.19], [0.29, 0.29, 0.31]);
+    addCapsule(root, 0.275, 0.66, materials.blue, 'soft arm', [side * 0.9, -0.4, -0.02], [0.16, 0, side * 0.38]);
+    addEllipsoid(root, materials.blue, 'round plush paw', [side * 1.13, -0.995, -0.16], [0.31, 0.3, 0.335], [0.08, 0, side * 0.12]);
     for (let i = -1; i <= 1; i++) {
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.17, 14), materials.claw);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.18, 16), materials.claw);
       claw.name = 'small paw claw';
-      claw.position.set(side * 1.08 + i * 0.13, -1.07, -0.43 - Math.abs(i) * 0.025);
+      claw.position.set(side * 1.13 + i * 0.128, -1.085 + Math.abs(i) * 0.028, -0.425 + Math.abs(i) * 0.035);
       claw.rotation.x = -Math.PI / 2;
       claw.castShadow = true;
       root.add(claw);
     }
 
-    addEllipsoid(root, materials.blue, 'seated foot', [side * 0.64, -1.75, -0.46], [0.49, 0.33, 0.67], [0.06, side * 0.08, 0]);
-    addEllipsoid(root, materials.toePad, 'large foot pad', [side * 0.61, -1.78, -1.065], [0.3, 0.18, 0.07]);
+    // Big splayed feet with lavender sole pads.
+    addEllipsoid(root, materials.blue, 'seated plush foot', [side * 0.63, -1.73, -0.4], [0.505, 0.34, 0.7], [0.05, side * 0.1, 0]);
+    addEllipsoid(root, materials.toePad, 'large foot pad', [side * 0.63, -1.79, -1.055], [0.325, 0.2, 0.075], [0.1, side * 0.1, 0]);
     for (let i = -1; i <= 1; i++) {
-      addEllipsoid(root, materials.toePad, 'three toe pads', [side * 0.61 + i * 0.2, -1.59 + Math.abs(i) * 0.03, -1.055], [0.095, 0.11, 0.052]);
+      addEllipsoid(root, materials.toePad, 'three toe pads', [side * 0.63 + side * i * 0.205, -1.56 + Math.abs(i) * 0.036, -1.028 + Math.abs(i) * 0.028], [0.104, 0.122, 0.062], [0.12, side * 0.1, 0]);
     }
   }
 
-  addEllipsoid(root, materials.darkBlue, 'round tail', [0, -1.27, 0.78], [0.39, 0.37, 0.42], [-0.15, 0, 0]);
+  addEllipsoid(root, materials.darkBlue, 'round navy tail', [0, -1.25, 0.88], [0.4, 0.38, 0.43], [-0.15, 0, 0]);
 
   const tag = new THREE.Mesh(
     new THREE.PlaneGeometry(0.56, 0.28),
     new THREE.MeshBasicMaterial({ map: makeTagTexture(), toneMapped: false, side: THREE.DoubleSide })
   );
   tag.name = 'stitched back label';
-  tag.position.set(0, -0.63, 0.905);
+  tag.position.set(0, -0.63, 0.957);
   root.add(tag);
 
   root.userData.ears = ears.map((ear, index) => ({ ear, rest: ear.rotation.z, side: index === 0 ? -1 : 1 }));
+  root.userData.eyeSurrounds = eyeSurrounds;
   return root;
 }
 
@@ -288,7 +445,7 @@ function createBackdrop() {
   group.name = 'viewfinder studio backdrop';
   const wall = new THREE.Mesh(
     new THREE.PlaneGeometry(18, 11),
-    new THREE.MeshBasicMaterial({ map: makeBackdropTexture(), side: THREE.DoubleSide, toneMapped: false })
+    new THREE.MeshBasicMaterial({ map: makeBackdropTexture(), side: THREE.DoubleSide })
   );
   wall.name = 'pastel bokeh backdrop';
   wall.position.set(0, 1.1, 14.25);
@@ -296,7 +453,7 @@ function createBackdrop() {
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(18, 9.5),
-    new THREE.MeshStandardMaterial({ color: 0xdcc8bd, roughness: 0.84, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: 0xe6c8c4, roughness: 0.82, metalness: 0 })
   );
   floor.name = 'portrait set floor';
   floor.rotation.x = -Math.PI / 2;
@@ -314,10 +471,9 @@ function createBackdrop() {
       new THREE.MeshBasicMaterial({
         color: bokehColors[index % bokehColors.length],
         transparent: true,
-        opacity: 0.18 + (index % 3) * 0.05,
+        opacity: 0.22 + (index % 3) * 0.06,
         depthWrite: false,
-        side: THREE.DoubleSide,
-        toneMapped: false
+        side: THREE.DoubleSide
       })
     );
     disc.name = 'soft bokeh light';
@@ -386,4 +542,3 @@ export function createStitchStudio() {
     }
   };
 }
-

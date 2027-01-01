@@ -11,4 +11,6 @@ export default defineConfig({
     port: 4173
   },
   build: {
-    chunkSizeWarningLimit:
+    chunkSizeWarningLimit: 1600
+  }
+});

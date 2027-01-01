@@ -542,7 +542,8 @@ apertureSlider.addEventListener('input', () => {
   const result = filmCamera.updateAperture(Number(apertureSlider.value));
   apertureValue.textContent = 'f/' + result.value;
   vfAperture.textContent = 'f/' + result.value;
-  setStatus('光圈已设为 f/' + result.value);
+  viewfinderSystem.setOptics({ aperture: result.value });
+  setStatus('光圈已设为 f/' + result.value + ' · 取景器曝光与景深联动');
 });
 
 const focusSlider = document.getElementById('focusSlider');
@@ -552,7 +553,8 @@ focusSlider.addEventListener('input', () => {
   focusValue.textContent = result.value === '∞' ? '∞' : result.value + ' m';
   focusValue.dataset.compact = result.value === '∞' ? 'true' : 'false';
   vfFocus.textContent = result.value === '∞' ? '∞' : result.value + 'm';
-  setStatus('对焦距离 · ' + focusValue.textContent);
+  viewfinderSystem.setOptics({ focus: result.value });
+  setStatus('对焦距离 · ' + focusValue.textContent + ' · 取景器焦平面联动');
 });
 
 const advanceButton = document.getElementById('advanceButton');
@@ -637,6 +639,7 @@ focusValue.textContent = initialFocusResult.value === '∞' ? '∞' : initialFoc
 focusValue.dataset.compact = initialFocusResult.value === '∞' ? 'true' : 'false';
 vfAperture.textContent = 'f/' + initialApertureResult.value;
 vfFocus.textContent = initialFocusResult.value === '∞' ? '∞' : initialFocusResult.value + 'm';
+viewfinderSystem.setOptics({ aperture: initialApertureResult.value, focus: initialFocusResult.value });
 vfFrame.textContent = '24';
 document.getElementById('shutterReadout').textContent = SHUTTER_SPEEDS[0];
 
